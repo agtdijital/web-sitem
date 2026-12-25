@@ -1,20 +1,16 @@
-ORAR TR PWA
+ORAR TR PWA - GITHUB PAGES
 
-YAYINA ALMA
-1. ZIP dosyasını çıkarın.
-2. İçindeki orar-tr-pwa klasörünün dosyalarını GitHub deponuzun kök dizinine yükleyin.
-   (index.html, manifest.json, sw.js ve icons klasörü aynı seviyede olmalı.)
-3. GitHub deposunda Settings > Pages bölümüne girin.
-4. Deploy from a branch seçin; branch olarak main, klasör olarak /(root) seçin.
-5. Kaydedin ve GitHub Pages adresinizi açın.
+1) ZIP dosyasini cikarin.
+2) orar-tr-pwa klasorunun ICERIGINI GitHub deponuzun kok dizinine yukleyin.
+   index.html, app.html, manifest.json, sw.js, orar-logo.png ve icons klasoru ayni seviyede olmali.
+3) GitHub > Settings > Pages > Deploy from a branch > main > /(root) > Save.
+4) Yayina cikan HTTPS adresini telefonda Chrome ile acin.
+5) "Uygulamayi Indir" butonuna dokunun. Kurulum tamamlandiktan sonra uygulama simgesinden acin.
+6) Uygulama acildiginda https://sites.orar.tr/register adresine yonlenir.
 
-KURULUM
-Android Chrome üzerinden yayınlanan HTTPS adresini açın.
-Tarayıcı menüsünden "Uygulamayı yükle" veya "Ana ekrana ekle" seçeneğini kullanın.
-
-ÖNEMLİ
-- Uygulama, https://sites.orar.tr/register adresini iframe içinde gösterir.
-- Kayıt sayfası internet bağlantısı gerektirir.
-- Hedef sunucu iframe gösterimini X-Frame-Options veya Content-Security-Policy ile engelliyorsa
-  iframe açılmaz. Bu engel GitHub Pages tarafındaki HTML/CSS ile aşılamaz.
-- Bu paket mevcut kayıt sisteminin backend'ini değiştirmez.
+NOTLAR
+- PWA kurulum istemi yalnizca desteklenen tarayicilarda ve HTTPS uzerinde gorunur.
+- Tarayici kurulum penceresini kullanici onaylar; web sayfasi uygulamayi zorla indiremez.
+- iPhone/iPad icin Safari > Paylas > Ana Ekrana Ekle adimlari kullanilir.
+- Kayit sitesi internet gerektirir.
+- Hedef site iframe'i engellese bile uygulama dogrudan URL'ye yonlendirme yapar.

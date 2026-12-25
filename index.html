@@ -3,25 +3,44 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#111111">
-  <meta name="description" content="Orar TR kayıt uygulaması">
+  <meta name="theme-color" content="#080808">
+  <meta name="description" content="Orar TR uygulamasını yükleyin.">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
-  <title>Orar TR</title>
+  <title>Orar TR Uygulaması</title>
   <style>
     * { box-sizing: border-box; }
-    html, body { width:100%; height:100%; margin:0; overflow:hidden; background:#111; }
-    .app { width:100%; height:100%; height:100dvh; }
-    iframe { display:block; width:100%; height:100%; border:0; background:#fff; }
-    .notice {
-      position:fixed; inset:auto 12px 12px; z-index:2;
-      padding:10px 14px; border-radius:10px;
-      background:rgba(17,17,17,.88); color:#e5c36a;
-      font:12px/1.4 Arial,sans-serif; text-align:center;
-      pointer-events:none; opacity:0; transition:opacity .3s;
+    html, body { min-height:100%; margin:0; }
+    body {
+      min-height:100vh; min-height:100dvh; padding:24px;
+      display:flex; align-items:center; justify-content:center;
+      color:#fff; font-family:Arial,Helvetica,sans-serif;
+      background:radial-gradient(ellipse at 50% 35%, #292929 0%, #101010 48%, #050505 100%);
     }
-    .notice.show { opacity:1; }
+    .wrap {
+      width:100%; max-width:460px; text-align:center;
+      padding:28px 24px 32px; border:1px solid rgba(220,25,25,.38);
+      border-radius:24px; background:rgba(12,12,12,.88);
+      box-shadow:0 24px 80px rgba(0,0,0,.55), 0 0 35px rgba(210,0,0,.08);
+    }
+    .logo { display:block; width:min(100%, 340px); height:auto; margin:0 auto 18px; }
+    h1 { margin:0 0 10px; font-size:25px; letter-spacing:.3px; }
+    p { margin:0 auto 25px; max-width:340px; color:#bdbdbd; font-size:14px; line-height:1.65; }
+    .btn {
+      display:flex; width:100%; min-height:54px; align-items:center; justify-content:center;
+      padding:14px 18px; border:0; border-radius:12px; cursor:pointer;
+      color:#fff; text-decoration:none; font-size:16px; font-weight:800;
+      background:linear-gradient(135deg,#ed2024,#a90008);
+      box-shadow:0 9px 26px rgba(210,0,0,.24); transition:transform .2s,filter .2s;
+    }
+    .btn:hover { transform:translateY(-2px); filter:brightness(1.12); }
+    .btn:disabled { opacity:.55; cursor:not-allowed; transform:none; }
+    .secondary { margin-top:12px; background:#242424; border:1px solid #484848; box-shadow:none; }
+    .hint { display:none; margin:18px 0 0; padding:14px; border-radius:12px; background:#191919; color:#d0d0d0; font-size:13px; line-height:1.6; }
+    .hint.show { display:block; }
+    .status { min-height:18px; margin-top:14px; color:#d7b0b0; font-size:12px; }
+    @media(max-width:380px) { body { padding:14px; } .wrap { padding:22px 17px 25px; } h1 { font-size:22px; } }
   </style>
 <!-- ORAR_TR_RESPONSIVE_START -->
 <style id="orar-tr-responsive-guard">
@@ -76,27 +95,83 @@
 <!-- ORAR_TR_RESPONSIVE_END -->
 </head>
 <body>
-  <main class="app">
-    <iframe
-      src="https://sites.orar.tr/register"
-      title="Orar TR kayıt sayfası"
-      allow="clipboard-write"
-      referrerpolicy="strict-origin-when-cross-origin">
-    </iframe>
+  <main class="wrap">
+    <img class="logo" src="./orar-logo.png" alt="Orar TR - Dijital Dünyada Güçlü Adım">
+    <h1>Orar TR Uygulaması</h1>
+    <p>Orar TR’yi telefonunuza yükleyin. Uygulamayı açarak kayıt sayfasına kolayca ulaşın.</p>
+
+    <button class="btn" id="installBtn" type="button">Uygulamayı İndir</button>
+    <a class="btn secondary" id="openBtn" href="https://sites.orar.tr/register" hidden>Siteyi Aç</a>
+
+    <div class="hint" id="iosHint">
+      <strong>iPhone / iPad:</strong><br>
+      Safari’de Paylaş düğmesine dokunun, ardından “Ana Ekrana Ekle” seçeneğini seçin.
+    </div>
+    <div class="status" id="status" aria-live="polite"></div>
   </main>
-  <div class="notice" id="offlineNotice">İnternet bağlantınızı kontrol edin.</div>
+
   <script>
+    let installPrompt = null;
+    const installBtn = document.getElementById("installBtn");
+    const openBtn = document.getElementById("openBtn");
+    const statusText = document.getElementById("status");
+    const iosHint = document.getElementById("iosHint");
+
+    const isStandalone = () =>
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true;
+
+    function showInstalledState() {
+      if (isStandalone()) {
+        installBtn.hidden = true;
+        openBtn.hidden = false;
+        statusText.textContent = "Uygulama hazır. Kayıt sayfasını açabilirsiniz.";
+      }
+    }
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      installPrompt = event;
+      installBtn.disabled = false;
+      installBtn.textContent = "Uygulamayı İndir";
+    });
+
+    installBtn.addEventListener("click", async () => {
+      if (installPrompt) {
+        installPrompt.prompt();
+        const result = await installPrompt.userChoice;
+        installPrompt = null;
+        if (result && result.outcome === "accepted") {
+          statusText.textContent = "Yükleme başlatıldı. Kurulum tamamlanınca uygulamayı açabilirsiniz.";
+        } else {
+          statusText.textContent = "Kurulum iptal edildi. İstediğiniz zaman tekrar deneyebilirsiniz.";
+        }
+        return;
+      }
+
+      const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      if (isIOS) {
+        iosHint.classList.add("show");
+        statusText.textContent = "Uygulamayı ana ekrana eklemek için aşağıdaki adımları izleyin.";
+      } else {
+        statusText.textContent = "Tarayıcı menüsünü açıp “Uygulamayı yükle” veya “Ana ekrana ekle” seçeneğini kullanın.";
+      }
+    });
+
+    window.addEventListener("appinstalled", () => {
+      statusText.textContent = "Orar TR uygulaması yüklendi.";
+      installBtn.hidden = true;
+      openBtn.hidden = false;
+    });
+
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
     }
-    function updateOnlineState() {
-      document.getElementById("offlineNotice").classList.toggle("show", !navigator.onLine);
-    }
-    window.addEventListener("online", updateOnlineState);
-    window.addEventListener("offline", updateOnlineState);
-    updateOnlineState();
+
+    showInstalledState();
+    window.matchMedia("(display-mode: standalone)").addEventListener?.("change", showInstalledState);
   </script>
 <!-- ORAR_TR_FOOTER_START -->
 <footer id="orar-tr-developer-footer" data-orar-tr-footer="true" style="width:100%;max-width:100%;margin:40px 0 0 0;padding:20px 16px;background:linear-gradient(135deg,#0b0d12 0%,#151822 100%);border-top:1px solid rgba(229,26,36,0.38);box-sizing:border-box;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#f3f4f6;">
